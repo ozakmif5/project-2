@@ -34,6 +34,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const countAlpha = document.getElementById("countAlpha");
     const totalPaidOutput = document.getElementById("totalPaid");
     const totalPengeluaranOutput = document.getElementById("pengeluaran");
+    const kewajibanBayarOutput = document.getElementById("kewajibanBayar");
     const materialCardValue = document.getElementById("material");
     const materialForm = document.getElementById("materialForm");
     const materialNameInput = document.getElementById("materialName");
@@ -276,7 +277,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td><span class="${badgeClass}">${item.status}</span></td>
                             <td>
                                 <form class="d-flex flex-column gap-2 payment-form" data-name="${item.name.trim().toLowerCase()}">
-                                    <input type="number" class="form-control form-control-sm payment-paid-input" data-name="${item.name.trim().toLowerCase()}" value="${inputValue}" min="0" max="${item.sessions}">
+                                    <input type="number" class="form-control form-control-sm payment-paid-input" data-name="${item.name.trim().toLowerCase()}" value="${inputValue}" min="0" max="$[...]
                                     <small class="text-muted">Hari dibayar</small>
                                     <button type="submit" class="btn btn-sm btn-outline-primary">Submit</button>
                                 </form>
@@ -303,11 +304,15 @@ document.addEventListener("DOMContentLoaded", function () {
     function renderDashboardTotals() {
         const totalSalary = attendanceRecords.reduce((sum, record) => sum + (Number(record.salary) || 0), 0);
         const totalPaid = attendanceRecords.reduce((sum, record) => sum + (record.paid ? (Number(record.salary) || 0) : 0), 0);
+        const totalDue = totalSalary - totalPaid;
         const totalMaterial = materialRecords.reduce((sum, item) => sum + item.totalPrice, 0);
         const totalPengeluaran = totalSalary + totalMaterial;
 
         if (totalPaidOutput) {
             totalPaidOutput.textContent = `Rp${totalPaid.toLocaleString("id-ID")}`;
+        }
+        if (kewajibanBayarOutput) {
+            kewajibanBayarOutput.textContent = `Rp${totalDue.toLocaleString("id-ID")}`;
         }
         if (totalPengeluaranOutput) {
             totalPengeluaranOutput.textContent = `Rp${totalPengeluaran.toLocaleString("id-ID")}`;
@@ -444,7 +449,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const description = progressDescriptionInput.value.trim();
             const percent = progressPercentInput ? Number(progressPercentInput.value) : 0;
             const startDate = progressStartDateInput ? progressStartDateInput.value : "";
-            if (name === "" || description === "" || percent < 0 || percent > 100 || !startDate) {
+            if (name === "" || percent < 0 || percent > 100 || !startDate) {
                 return;
             }
 
@@ -721,7 +726,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <tr>
                     <td>${formattedDate}</td>
                     <td>${item.name}</td>
-                    <td>${item.description}</td>
+                    <td>${item.description || '-'}</td>
                     <td>
                         <div class="progress" style="height:18px;">
                             <div class="progress-bar bg-info" role="progressbar" style="width: ${item.percent}%;" aria-valuenow="${item.percent}" aria-valuemin="0" aria-valuemax="100">
